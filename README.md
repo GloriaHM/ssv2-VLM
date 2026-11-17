@@ -33,7 +33,7 @@ The intermediate task dataset and the final training dataset are different:
 
 All data derives from SSv2 videos and the official template labels. Nothing is manually re-annotated.
 
-**1. Select classes.** `build_symmetric_instructions.py` keeps only 25 curated groups of SSv2 templates whose members differ in direction or outcome (for example push left-to-right vs right-to-left, camera pan left vs right, drop in front vs behind, open vs close). Videos whose template is outside these groups are dropped.
+**1. Select classes.** `build_symmetric_instructions.py` keeps 25 curated pairs, i.e. **50 SSv2 action-template classes**. These are selected contrast classes, not all SSv2 classes. Videos whose template is outside these pairs are dropped. See the [complete action-template list](docs/training-action-classes.md).
 
 **2. Sample base clips.** For each split, clips are sampled with a fixed seed (`--seed`, default 42). The target size is spread evenly across the groups and, inside each group, across its two opposing templates. Validation and test targets are scaled from the full SSv2 split-size ratios. Each sampled clip becomes an action-recognition record whose answer is the canonical SSv2 template.
 
@@ -53,6 +53,8 @@ All data derives from SSv2 videos and the official template labels. Nothing is m
 - Answers become JSON, for example `{"answer":"left_to_right"}`.
 - Direction records use one of three prompts by family (object motion, camera motion, spatial relation), each listing its allowed labels. Direction labels are canonicalized English tokens such as `pan_left`, `tilt_up`, `front`.
 - Temporal-order answers are `original order` or `reversed order`; pair-comparison answers use `A: <action>; B: <action>; relation: contrast`.
+
+The 25 pairs define the selected action classes; direction judgment, temporal-order identification, and paired-video comparison are additional task types, not extra action classes. The 3,405-record v3 training set therefore means 3,405 examples across tasks, not 3,405 classes.
 
 **Evaluation set.** The 570-record benchmark covers six groups: action recognition (293), camera motion (72), object motion (72), spatial relation (36), reversed-video detection (72) and paired comparison (25). It uses the same record format as the converted training data. It is not included in this repository.
 
@@ -165,3 +167,4 @@ The benchmark and its labels are intentionally excluded. Verify that evaluation 
 - `compare_video_vs_frames.py`: evaluates a local base model or adapter.
 - `configs/`: path-cleaned training example.
 - `docs/experiment-results.md`: concise result summary and evaluation caveats.
+- `docs/training-action-classes.md`: all 25 selected template pairs (50 SSv2 action classes).
