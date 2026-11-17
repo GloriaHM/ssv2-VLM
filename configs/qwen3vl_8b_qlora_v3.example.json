@@ -1,0 +1,52 @@
+{
+  "ENV": {
+    "FPS_MAX_FRAMES": 8,
+    "VIDEO_MAX_PIXELS": 200704,
+    "FPS": 1
+  },
+  "model": "./models/Qwen3-VL-8B-Instruct",
+  "dataset": [
+    "./qwen_staged_experiments/ms_swift_task_specific_v3/train.jsonl"
+  ],
+  "val_dataset": [
+    "./qwen_staged_experiments/ms_swift_task_specific_v3/validation.jsonl"
+  ],
+  "output_dir": "./outputs/qwen3vl_8b_direction_family_v3_qlora",
+  "tuner_type": "lora",
+  "quant_method": "bnb",
+  "quant_bits": 4,
+  "bnb_4bit_quant_type": "nf4",
+  "bnb_4bit_use_double_quant": true,
+  "bnb_4bit_compute_dtype": "bfloat16",
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "torch_dtype": "bfloat16",
+  "attn_impl": "sdpa",
+  "max_length": 4096,
+  "per_device_train_batch_size": 2,
+  "per_device_eval_batch_size": 2,
+  "gradient_accumulation_steps": 8,
+  "gradient_checkpointing": true,
+  "dataloader_num_workers": 4,
+  "dataloader_persistent_workers": true,
+  "dataloader_prefetch_factor": 2,
+  "learning_rate": 0.00002,
+  "num_train_epochs": 3,
+  "warmup_ratio": 0.03,
+  "logging_steps": 10,
+  "eval_strategy": "steps",
+  "eval_steps": 50,
+  "save_strategy": "steps",
+  "save_steps": 50,
+  "save_total_limit": 2,
+  "load_best_model_at_end": true,
+  "metric_for_best_model": "eval_loss",
+  "greater_is_better": false,
+  "dataset_num_proc": 1,
+  "dataset_shuffle": true,
+  "val_dataset_shuffle": false,
+  "report_to": ["none"],
+  "seed": 42,
+  "data_seed": 42
+}
