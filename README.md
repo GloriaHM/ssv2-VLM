@@ -89,6 +89,35 @@ For the base model, add `--baseline`. Keep model version, prompt, sampled frames
 
 On the project's 570-record benchmark, the report recorded 60.35% for the v3 adapter at 1 FPS and 64.91% at 4 FPS without the contact prompt. These are project-specific results, not a claim of general video-understanding ability.
 
+### Version comparison (570-record benchmark)
+
+Train FPS is the training-side sampling rate; Eval FPS is the inference-side rate. Subgroup columns show accuracy with the sample count `n`. Push/Pull are hard-case hit counts out of 12 each.
+
+| Version | Trainable parts | Train records | Train FPS | Eval FPS | Prompt | Overall | Action (293) | Camera (72) | Object motion (72) | Spatial (36) | Reverse (72) | Pair compare (25) | Push | Pull |
+|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base | zero-shot | 0 | - | 1 | native | 19.47% | 0.00% | 61.11% | 15.28% | 50.00% | 52.78% | 0.00% | 0/12 | 0/12 |
+| v3 | frozen ViT/aligner, LLM LoRA | 3,405 | 1 | 1 | native | 60.35% | 51.19% | 80.56% | 66.67% | 77.78% | 61.11% | 64.00% | 8/12 | 0/12 |
+| v4 | frozen, +160 opposite pairs | 3,565 | 1 | 1 | native | 60.00% | 50.17% | 80.56% | 66.67% | 77.78% | 65.28% | 56.00% | 9/12 | 1/12 |
+| v5 | frozen, +400 pull-only | 3,805 | 1 | 1 | native | 42.11% | 29.35% | 80.56% | 51.39% | 52.78% | 50.00% | 16.00% | 0/12 | 3/12 |
+| v6 | unfrozen ViT top-4 + aligner | 3,805 | 2 | 1 | native | 42.81% | 31.40% | 80.56% | 50.00% | 52.78% | 50.00% | 12.00% | 0/12 | 3/12 |
+| v7 | unfrozen ViT top-4 + aligner, balanced | 3,685 | 2 | 1 | native | 41.05% | 27.65% | 80.56% | 48.61% | 52.78% | 50.00% | 20.00% | 0/12 | 0/12 |
+| v8 | re-frozen, balanced + 80 pair | 3,685 | 1 | 1 | native | 60.18% | 49.83% | 80.56% | 66.67% | 77.78% | 62.50% | 72.00% | 7/12 | 0/12 |
+| v9 (v3, 2 FPS train) | re-frozen | 3,405 | 2 | 1 | native | 57.89% | 47.78% | 79.17% | 68.06% | 75.00% | 58.33% | 60.00% | 6/12 | 0/12 |
+| v3 + contact prompt (ablation A) | frozen | 3,405 | 1 | 1 | contact | 62.11%* | 53.92% | 80.56% | 66.67% | 77.78% | 62.50% | 68.00% | 4/12 | 8/12 |
+| v3 + 4 FPS eval (ablation B) | frozen | 3,405 | 1 | 4 | native | 64.91% | 55.97% | 87.50% | 73.61% | 86.11% | 56.94% | 72.00% | 5/12 | 0/12 |
+| v3 + 4 FPS + contact prompt | frozen | 3,405 | 1 | 4 | contact | 65.26%* | 57.00% | 87.50% | 73.61% | 86.11% | 56.94% | 68.00% | 2/12 | 9/12 |
+| v8 + 4 FPS + contact prompt | re-frozen | 3,685 | 1 | 4 | contact | 61.58%* | 53.24% | 80.56% | 66.67% | 77.78% | 62.50% | 64.00% | 6/12 | 6/12 |
+
+\* Contact-prompt rows were produced with the oracle-gated `push_pull` scope (see below) and are diagnostics, not deployable scores.
+
+Takeaways:
+
+- Freezing the visual encoder and aligner matters on this small dataset: unfreezing (v6, v7) dropped overall accuracy to about 41-43% and pair comparison to 12-20%; re-freezing (v8) restored 60.18% and 72% on pair comparison.
+- Heavily imbalanced extra data (v5) hurt other tasks; a balanced mix (v8) did not.
+- Raising only the inference frame rate (1 -> 4 FPS) gave +4.56 points without retraining (60.35% -> 64.91%). SSv2 clips are 240p, 12 fps and about 4 s, so 1 FPS yields only about 4 frames and 4 FPS yields 12-16.
+- Raising the training FPS to 2 (v9) did not help.
+- Subgroups such as pair comparison (n=25) and push/pull (n=12 each) are small, so differences of a few points are noise.
+
 The historical 65.26% contact-prompt result is **not a deployable result**: the corresponding `push_pull` prompt scope uses the gold assistant answer to decide which prompt to inject. Treat it as an oracle-conditioned diagnostic only; rerun with a deployable prompt policy before claiming a production score.
 
 The benchmark and its labels are intentionally excluded. Verify that evaluation videos do not overlap with training videos, and check SSv2 and model license terms before using or redistributing any data or weights.
