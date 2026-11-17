@@ -1,0 +1,32 @@
+# Downloaded SSv2 data and derived samples
+20bn-something-something-v2/
+20bn-something-something-v2-*
+labels/
+data/
+symmetric_instructions*/
+newly_added_contrast_pairs/
+*.webm
+*.mp4
+*.tar
+*.zip
+
+# Local models, checkpoints, and generated outputs
+models/
+outputs/
+checkpoints/
+qwen_staged_experiments/runs/
+qwen_staged_experiments/**/*.jsonl
+qwen_staged_experiments/**/*.json
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+
+# Local environment and caches
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
