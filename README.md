@@ -29,6 +29,39 @@ The intermediate task dataset and the final training dataset are different:
 - The intermediate ShareGPT-style records use `conversations`, `from`/`value`, and a `video` path.
 - The final ms-swift records use `messages`, `role`/`content`, and a `videos` list. The v3 conversion also changes prompts and canonicalizes target labels.
 
+## How the data is constructed
+
+All data derives from SSv2 videos and the official template labels. Nothing is manually re-annotated.
+
+**1. Select classes.** `build_symmetric_instructions.py` keeps only 25 curated groups of SSv2 templates whose members differ in direction or outcome (for example push left-to-right vs right-to-left, camera pan left vs right, drop in front vs behind, open vs close). Videos whose template is outside these groups are dropped.
+
+**2. Sample base clips.** For each split, clips are sampled with a fixed seed (`--seed`, default 42). The target size is spread evenly across the groups and, inside each group, across its two opposing templates. Validation and test targets are scaled from the full SSv2 split-size ratios. Each sampled clip becomes an action-recognition record whose answer is the canonical SSv2 template.
+
+**3. Derive extra tasks from the same clips.**
+
+| Task | How it is built |
+|---|---|
+| Direction judgment | Rule-based mapping from the clip's own template to a direction label (for example `pushing something from left to right` -> `left_to_right`). It reuses the template label; it is not a new annotation. |
+| Temporal order | A subset of clips is frame-reversed with FFmpeg and re-encoded as real WebM files. Each source clip gives two records: the original (forward) and the reversed copy. |
+| Paired-video comparison | One clip from each side of an opposing pair is combined into one two-video record. The answer names each action and states that they contrast. The per-split counts are small. |
+
+**4. Merge.** `merge_multitask_instructions.py` concatenates the four task files per split, checks for duplicate IDs and shuffles them with a fixed seed.
+
+**5. Convert to training format.** `prepare_ms_swift_data.py --task-specific-v3` rewrites each record into ms-swift format:
+- `conversations` become `messages` and the video path becomes a `videos` list.
+- Each task gets a task-specific English prompt that fixes the output format.
+- Answers become JSON, for example `{"answer":"left_to_right"}`.
+- Direction records use one of three prompts by family (object motion, camera motion, spatial relation), each listing its allowed labels. Direction labels are canonicalized English tokens such as `pan_left`, `tilt_up`, `front`.
+- Temporal-order answers are `original order` or `reversed order`; pair-comparison answers use `A: <action>; B: <action>; relation: contrast`.
+
+**Evaluation set.** The 570-record benchmark covers six groups: action recognition (293), camera motion (72), object motion (72), spatial relation (36), reversed-video detection (72) and paired comparison (25). It uses the same record format as the converted training data. It is not included in this repository.
+
+**Intentional design choices and limits.**
+- Opposing pairs are balanced so a model cannot score well by always guessing one direction.
+- Reversed clips are re-encoded videos, not relabeled originals.
+- Because direction labels come from the template, a direction answer is checkable but adds no information beyond the template. Treat these tasks as consistency tests rather than independent evidence.
+- Some task groups have few records (pair comparison, push/pull difficult cases); report counts with any score.
+
 ## Setup
 
 1. Download SSv2 and its annotations from the dataset's official distribution. Do not commit the videos, labels, or derived benchmark records to this repository.
