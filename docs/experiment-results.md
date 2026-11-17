@@ -4,7 +4,7 @@ These are project-specific measurements on a 570-record SSv2-derived benchmark. 
 
 | Setup | Training data | Eval sampling | Contact prompt | Overall accuracy |
 |---|---:|---:|---|---:|
-| Qwen3-VL base | none | 1 FPS | no | 19.47% |
+| Qwen3-VL-8B-Instruct (base) | none | 1 FPS | no | 19.47% |
 | v3 QLoRA | 3,405 records | 1 FPS | no | 60.35% |
 | v3 QLoRA | 3,405 records | 4 FPS | no | 64.91% |
 | v8 frozen/balanced | 3,685 records | 1 FPS | no | 60.18% |
