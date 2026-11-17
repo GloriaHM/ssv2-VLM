@@ -95,7 +95,7 @@ Train FPS is the training-side sampling rate; Eval FPS is the inference-side rat
 
 | Version | Trainable parts | Train records | Train FPS | Eval FPS | Prompt | Overall | Action (293) | Camera (72) | Object motion (72) | Spatial (36) | Reverse (72) | Pair compare (25) | Push | Pull |
 |---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Base | zero-shot | 0 | - | 1 | native | 19.47% | 0.00% | 61.11% | 15.28% | 50.00% | 52.78% | 0.00% | 0/12 | 0/12 |
+| Base (Qwen3-VL-8B-Instruct) | zero-shot | 0 | - | 1 | native | 19.47% | 0.00% | 61.11% | 15.28% | 50.00% | 52.78% | 0.00% | 0/12 | 0/12 |
 | v3 | frozen ViT/aligner, LLM LoRA | 3,405 | 1 | 1 | native | 60.35% | 51.19% | 80.56% | 66.67% | 77.78% | 61.11% | 64.00% | 8/12 | 0/12 |
 | v4 | frozen, +160 opposite pairs | 3,565 | 1 | 1 | native | 60.00% | 50.17% | 80.56% | 66.67% | 77.78% | 65.28% | 56.00% | 9/12 | 1/12 |
 | v5 | frozen, +400 pull-only | 3,805 | 1 | 1 | native | 42.11% | 29.35% | 80.56% | 51.39% | 52.78% | 50.00% | 16.00% | 0/12 | 3/12 |
