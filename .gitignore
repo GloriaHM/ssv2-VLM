@@ -2,7 +2,8 @@
 20bn-something-something-v2/
 20bn-something-something-v2-*
 labels/
-data/
+data/*
+!data/ssv2_v3_splits/
 symmetric_instructions*/
 newly_added_contrast_pairs/
 *.webm

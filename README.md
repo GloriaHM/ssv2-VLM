@@ -58,7 +58,10 @@ The 25 pairs define the selected action classes; direction judgment, temporal-or
 
 **Evaluation set.** The 570-record benchmark covers six groups: action recognition (293), camera motion (72), object motion (72), spatial relation (36), reversed-video detection (72) and paired comparison (25). It uses the same record format as the converted training data. It is not included in this repository.
 
+**Released split files.** `data/ssv2_v3_splits/` contains the exact v3 ms-swift files used for training and evaluation: `train.jsonl` (3,405 records), `validation.jsonl` (508) and `test.jsonl` (554), plus `manifest.json`. Each record stores a text prompt, the canonical answer, task metadata, and a `videos` path that points to the SSv2 `.webm` file on the training machine (`/root/autodl-tmp/ssv2/20bn-something-something-v2/<id>.webm`). The files contain no video bytes. To reproduce, place the official SSv2 videos at that path or edit the `videos` field to your local root. The 570-record benchmark is still not included.
+
 **Intentional design choices and limits.**
+
 - Opposing pairs are balanced so a model cannot score well by always guessing one direction.
 - Reversed clips are re-encoded videos, not relabeled originals.
 - Because direction labels come from the template, a direction answer is checkable but adds no information beyond the template. Treat these tasks as consistency tests rather than independent evidence.
@@ -66,7 +69,7 @@ The 25 pairs define the selected action classes; direction judgment, temporal-or
 
 ## Setup
 
-1. Download SSv2 and its annotations from the dataset's official distribution. Do not commit the videos, labels, or derived benchmark records to this repository.
+1. Download SSv2 and its annotations from the dataset's official distribution. Do not commit the videos, raw label files, or the 570-record benchmark to this repository. The v3 split files under `data/ssv2_v3_splits/` are the only derived data committed here.
 2. Use Python 3.10 or newer and install a compatible environment for PyTorch, Transformers, ms-swift, PEFT, bitsandbytes, qwen-vl-utils, and a supported video decoder (Decord or PyAV). Training and video preprocessing versions must be compatible with the selected Qwen3-VL checkpoint.
 3. Edit the paths in `configs/qwen3vl_8b_qlora_v3.example.json` for your model, generated JSONL files, and output directory.
 
@@ -166,5 +169,6 @@ The benchmark and its labels are intentionally excluded. Verify that evaluation 
 - `run_ms_swift_sft.py`: starts ms-swift training and registers the WebM reader.
 - `compare_video_vs_frames.py`: evaluates a local base model or adapter.
 - `configs/`: path-cleaned training example.
+- `data/ssv2_v3_splits/`: v3 train/validation/test JSONL and manifest (text only, no videos).
 - `docs/experiment-results.md`: concise result summary and evaluation caveats.
 - `docs/training-action-classes.md`: all 25 selected template pairs (50 SSv2 action classes).
