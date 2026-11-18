@@ -1,0 +1,40 @@
+{
+  "format": "ms-swift messages + videos JSONL",
+  "video_binding": "videos array follows the order of <video> markers in messages content",
+  "outputs": {
+    "train": 3405,
+    "validation": 508,
+    "test": 554
+  },
+  "ms_swift_loader_checks": {
+    "train": {
+      "records": 3405,
+      "videos": [
+        "/root/autodl-tmp/ssv2/20bn-something-something-v2/82940.webm"
+      ],
+      "keys": [
+        "audios",
+        "dataset",
+        "images",
+        "messages",
+        "videos"
+      ]
+    },
+    "validation": {
+      "records": 508,
+      "videos": [
+        "/root/autodl-tmp/ssv2/20bn-something-something-v2/129710.webm"
+      ],
+      "keys": [
+        "audios",
+        "dataset",
+        "images",
+        "messages",
+        "videos"
+      ]
+    }
+  },
+  "source": "/root/autodl-tmp/ssv2/symmetric_instructions_multitask",
+  "unified_format": true,
+  "prompt_version": "task_specific_v3"
+}
