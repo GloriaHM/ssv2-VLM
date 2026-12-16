@@ -364,8 +364,17 @@ ssv2-qwen3-vl/
 
 ## 许可与参考
 
-- **数据与模型许可**：仓库不包含 SSv2 原始视频、官方标注包或 Qwen3-VL 权重。使用或再分发前请查阅 [Something-Something V2 数据许可](https://www.qualcomm.com/developer/software/something-something-v-2-dataset) 与 [Qwen3-VL-8B-Instruct 模型卡](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct)。
+本仓库不包含 Qwen3-VL 模型权重。模型使用条款请参阅 [Qwen3-VL-8B-Instruct 模型卡](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct)。
+
 - **参考文献**：
   - Goyal et al., *The "Something Something" Video Database for Learning and Evaluating Visual Common Sense*, ICCV 2017 ([arXiv:1706.04261](https://arxiv.org/abs/1706.04261))
   - Qwen Team, *Qwen3-VL Technical Report* ([arXiv:2511.21631](https://arxiv.org/abs/2511.21631))
   - Dettmers et al., *QLoRA: Efficient Finetuning of Quantized LLMs*, NeurIPS 2023 ([arXiv:2305.14314](https://arxiv.org/abs/2305.14314))
+
+### 数据集许可声明（Dataset License & Attribution）
+
+本项目使用 **Something-Something V2（SSv2）** 开展短视频动作理解研究。数据集的所有权及相关知识产权归原权利人所有。本仓库不提供 SSv2 原始视频或官方标注包的下载，也不授予数据集的再分发权限。
+
+如需复现实验，请前往 [Qualcomm 官方数据集页面](https://www.qualcomm.com/developer/software/something-something-v-2-dataset)，阅读并接受 [研究用途数据许可协议（PDF）](https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/jester_something_something_exercise_research_license_final_qti_28jul2022.pdf) 后自行获取数据。该协议将使用范围限定为内部非营利研究，并禁止向第三方公开或分发全部或部分许可数据。
+
+本项目的实验统计与分析仅供研究和技术交流。数据集原始论文见上方 Goyal 等人（ICCV 2017）的文献。
